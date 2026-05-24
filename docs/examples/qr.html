@@ -93,7 +93,7 @@
       transform: translateY(-2px);
     }
 
-    #qrcode {
+    #qrcode-wrapper {
       margin-top: 2rem;
       display: flex;
       justify-content: center;
@@ -102,6 +102,21 @@
       border-radius: 12px;
       min-height: 280px;
       align-items: center;
+    }
+
+    #qrcode canvas,
+    #qrcode img {
+      max-width: 100%;
+    }
+
+    .secondary-btn {
+      margin-top: 0.75rem;
+      background: var(--dark-green);
+      color: white;
+    }
+
+    .secondary-btn:hover {
+      background: #0ba091;
     }
 
     footer {
@@ -121,8 +136,11 @@
     <textarea id="text" placeholder="Enter text or URL..."></textarea>
 
     <button onclick="generateQR()">Generate QR Code</button>
+    <button onclick="downloadQR()" class="secondary-btn">Download PNG</button>
 
-    <div id="qrcode"></div>
+    <div id="qrcode-wrapper">
+      <div id="qrcode"></div>
+    </div>
 
     <footer>
       Simple static QR generator
@@ -130,6 +148,8 @@
   </div>
 
   <script>
+    let currentQR = null;
+
     function generateQR() {
       const text = document.getElementById("text").value.trim();
       const qrContainer = document.getElementById("qrcode");
@@ -141,7 +161,7 @@
         return;
       }
 
-      new QRCode(qrContainer, {
+      currentQR = new QRCode(qrContainer, {
         text: text,
         width: 256,
         height: 256,
@@ -149,6 +169,31 @@
         colorLight: "#ffffff",
         correctLevel: QRCode.CorrectLevel.H
       });
+    }
+
+    function downloadQR() {
+      const qrContainer = document.getElementById("qrcode");
+      const img = qrContainer.querySelector("img");
+      const canvas = qrContainer.querySelector("canvas");
+
+      let url = null;
+      if (img) {
+        url = img.src;
+      } else if (canvas) {
+        url = canvas.toDataURL("image/png");
+      }
+
+      if (!url) {
+        alert("Generate a QR code first.");
+        return;
+      }
+
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "qrcode.png";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
     }
   </script>
 
