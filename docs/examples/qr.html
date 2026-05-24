@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QR Generator in browser, fast and no-ads no-tracking - Bioinformatics</title>
+
+  <!-- QRCode.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <style>
+    :root {
+      --acid-green: #B6BE00ff;
+      --dark-green: #097E74ff;
+      --charcoal: #2F3D46ff;
+      --white: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body {
+      background: var(--charcoal);
+      color: var(--white);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 500px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 2px solid var(--dark-green);
+      border-radius: 16px;
+      padding: 2rem;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 1.5rem;
+      color: var(--acid-green);
+      font-size: 2rem;
+    }
+
+    p {
+      text-align: center;
+      margin-bottom: 1.5rem;
+      color: #d8d8d8;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 120px;
+      resize: vertical;
+      padding: 1rem;
+      border-radius: 12px;
+      border: 2px solid var(--dark-green);
+      background: #ffffff10;
+      color: white;
+      font-size: 1rem;
+      outline: none;
+      margin-bottom: 1rem;
+    }
+
+    textarea:focus {
+      border-color: var(--acid-green);
+    }
+
+    button {
+      width: 100%;
+      padding: 1rem;
+      border: none;
+      border-radius: 12px;
+      background: var(--acid-green);
+      color: var(--charcoal);
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    button:hover {
+      background: #d6df00;
+      transform: translateY(-2px);
+    }
+
+    #qrcode {
+      margin-top: 2rem;
+      display: flex;
+      justify-content: center;
+      padding: 1rem;
+      background: white;
+      border-radius: 12px;
+      min-height: 280px;
+      align-items: center;
+    }
+
+    footer {
+      margin-top: 1.5rem;
+      text-align: center;
+      font-size: 0.8rem;
+      color: #bbbbbb;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>QR Generator</h1>
+    <p>Paste any text or URL to generate a QR code.</p>
+
+    <textarea id="text" placeholder="Enter text or URL..."></textarea>
+
+    <button onclick="generateQR()">Generate QR Code</button>
+
+    <div id="qrcode"></div>
+
+    <footer>
+      Simple static QR generator
+    </footer>
+  </div>
+
+  <script>
+    function generateQR() {
+      const text = document.getElementById("text").value.trim();
+      const qrContainer = document.getElementById("qrcode");
+
+      qrContainer.innerHTML = "";
+
+      if (!text) {
+        qrContainer.innerHTML = "<span style='color:#2F3D46;'>Please enter some text.</span>";
+        return;
+      }
+
+      new QRCode(qrContainer, {
+        text: text,
+        width: 256,
+        height: 256,
+        colorDark: "#2F3D46",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.H
+      });
+    }
+  </script>
+
+</body>
+</html>
