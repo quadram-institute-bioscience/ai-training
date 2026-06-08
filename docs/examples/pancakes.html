@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#f7b733" />
+  <title>Pancake Flip Timer</title>
+  <style>
+    :root {
+      --bg: #fff7df;
+      --card: #fffdf6;
+      --text: #2b2118;
+      --muted: #7a6758;
+      --accent: #f7b733;
+      --accent-dark: #d98b00;
+      --done: #ff3b30;
+      --shadow: 0 18px 50px rgba(43, 33, 24, 0.16);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at top, #fff1bf 0, transparent 36rem),
+        var(--bg);
+      color: var(--text);
+    }
+
+    body {
+      display: grid;
+      place-items: center;
+      padding: max(1rem, env(safe-area-inset-top))
+               max(1rem, env(safe-area-inset-right))
+               max(1rem, env(safe-area-inset-bottom))
+               max(1rem, env(safe-area-inset-left));
+      transition: background-color 120ms linear;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body.flash {
+      animation: flash-bg 850ms steps(2, end) infinite;
+    }
+
+    @keyframes flash-bg {
+      0%, 100% { background-color: var(--bg); }
+      50% { background-color: var(--done); }
+    }
+
+    main {
+      width: min(100%, 32rem);
+      min-height: min(92vh, 48rem);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 1.25rem;
+      padding: clamp(1rem, 4vw, 2rem);
+      border-radius: 2rem;
+      background: color-mix(in srgb, var(--card) 88%, transparent);
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    .emoji {
+      font-size: clamp(3rem, 14vw, 5rem);
+      line-height: 1;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.8rem, 7vw, 3rem);
+      line-height: 1;
+      letter-spacing: -0.04em;
+    }
+
+    .sub {
+      margin: 0;
+      color: var(--muted);
+      font-size: clamp(1rem, 4vw, 1.2rem);
+    }
+
+    .time {
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(5.25rem, 26vw, 9rem);
+      font-weight: 900;
+      letter-spacing: -0.08em;
+      line-height: 0.95;
+      margin: 0.5rem 0;
+    }
+
+    button {
+      width: 100%;
+      min-height: 5.5rem;
+      border: 0;
+      border-radius: 999px;
+      background: linear-gradient(180deg, var(--accent), var(--accent-dark));
+      color: #24170a;
+      font-size: clamp(1.5rem, 6vw, 2rem);
+      font-weight: 900;
+      box-shadow: 0 12px 0 #9f6400, 0 20px 34px rgba(90, 52, 0, 0.28);
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 80ms ease, box-shadow 80ms ease, filter 120ms ease;
+    }
+
+    button:active {
+      transform: translateY(7px);
+      box-shadow: 0 5px 0 #9f6400, 0 10px 20px rgba(90, 52, 0, 0.24);
+    }
+
+    button.done {
+      background: linear-gradient(180deg, #ff6b60, var(--done));
+      color: white;
+      box-shadow: 0 12px 0 #b01810, 0 20px 34px rgba(176, 24, 16, 0.28);
+    }
+
+    .hint {
+      min-height: 1.4em;
+      color: var(--muted);
+      font-size: 0.98rem;
+      margin: 0;
+    }
+
+    .settings {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.65rem;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    input {
+      width: 5.6rem;
+      border: 2px solid #ead8a4;
+      border-radius: 0.9rem;
+      padding: 0.55rem 0.65rem;
+      font: inherit;
+      font-weight: 800;
+      text-align: center;
+      background: #fffdf6;
+      color: var(--text);
+    }
+
+    @media (min-width: 720px) {
+      main { min-height: auto; }
+      button { min-height: 6.25rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      body.flash { animation: none; background-color: #ffb3ae; }
+      * { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main aria-live="polite">
+    <div class="emoji" aria-hidden="true">🥞</div>
+    <h1>Pancake Flip Timer</h1>
+    <p class="sub">Start each side. Tap again to restart.</p>
+
+    <div id="time" class="time">1:30</div>
+
+    <button id="startButton" type="button">Start</button>
+    <p id="hint" class="hint">Ready for side one.</p>
+
+    <label class="settings">
+      Timer
+      <input id="durationInput" inputmode="numeric" pattern="[0-9]*" value="1:30" aria-label="Timer duration in minutes and seconds" />
+    </label>
+  </main>
+
+  <script>
+    const DEFAULT_SECONDS = 90;
+
+    const timeEl = document.getElementById("time");
+    const button = document.getElementById("startButton");
+    const hint = document.getElementById("hint");
+    const durationInput = document.getElementById("durationInput");
+
+    let durationSeconds = DEFAULT_SECONDS;
+    let remainingSeconds = DEFAULT_SECONDS;
+    let intervalId = null;
+    let endTime = 0;
+    let audioContext = null;
+    let alarmIntervalId = null;
+
+    function formatTime(totalSeconds) {
+      const seconds = Math.max(0, Math.ceil(totalSeconds));
+      const m = Math.floor(seconds / 60);
+      const s = seconds % 60;
+      return `${m}:${String(s).padStart(2, "0")}`;
+    }
+
+    function parseDuration(value) {
+      const cleaned = value.trim();
+
+      if (/^\d+$/.test(cleaned)) {
+        return Math.max(1, Number(cleaned));
+      }
+
+      const match = cleaned.match(/^(\d+):([0-5]?\d)$/);
+      if (!match) return null;
+
+      return Math.max(1, Number(match[1]) * 60 + Number(match[2]));
+    }
+
+    function render() {
+      timeEl.textContent = formatTime(remainingSeconds);
+    }
+
+    function ensureAudio() {
+      if (!audioContext) {
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioContext.state === "suspended") {
+        audioContext.resume();
+      }
+    }
+
+    function beep() {
+      ensureAudio();
+
+      const now = audioContext.currentTime;
+      const oscillator = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+
+      oscillator.type = "square";
+      oscillator.frequency.setValueAtTime(880, now);
+      oscillator.frequency.setValueAtTime(660, now + 0.14);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.35, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.36);
+
+      oscillator.connect(gain);
+      gain.connect(audioContext.destination);
+
+      oscillator.start(now);
+      oscillator.stop(now + 0.38);
+    }
+
+    function stopAlarm() {
+      document.body.classList.remove("flash");
+      button.classList.remove("done");
+      if (alarmIntervalId) {
+        clearInterval(alarmIntervalId);
+        alarmIntervalId = null;
+      }
+    }
+
+    function alarm() {
+      clearInterval(intervalId);
+      intervalId = null;
+      remainingSeconds = 0;
+      render();
+
+      button.textContent = "Restart";
+      button.classList.add("done");
+      document.body.classList.add("flash");
+      hint.textContent = "Flip now! Tap to start the next side.";
+
+      beep();
+      alarmIntervalId = setInterval(beep, 900);
+
+      if ("vibrate" in navigator) {
+        navigator.vibrate([250, 120, 250, 120, 450]);
+      }
+    }
+
+    function tick() {
+      remainingSeconds = (endTime - Date.now()) / 1000;
+      render();
+
+      if (remainingSeconds <= 0) {
+        alarm();
+      }
+    }
+
+    function startOrRestart() {
+      ensureAudio();
+      stopAlarm();
+
+      const parsed = parseDuration(durationInput.value);
+      if (parsed) {
+        durationSeconds = parsed;
+        durationInput.value = formatTime(durationSeconds);
+      } else {
+        durationInput.value = formatTime(durationSeconds);
+      }
+
+      remainingSeconds = durationSeconds;
+      endTime = Date.now() + durationSeconds * 1000;
+      render();
+
+      clearInterval(intervalId);
+      intervalId = setInterval(tick, 150);
+      tick();
+
+      button.textContent = "Restart";
+      hint.textContent = "Cooking... tap to reset this side.";
+    }
+
+    button.addEventListener("click", startOrRestart);
+
+    durationInput.addEventListener("change", () => {
+      const parsed = parseDuration(durationInput.value);
+      if (parsed) {
+        durationSeconds = parsed;
+      }
+      durationInput.value = formatTime(durationSeconds);
+
+      if (!intervalId && !alarmIntervalId) {
+        remainingSeconds = durationSeconds;
+        render();
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
