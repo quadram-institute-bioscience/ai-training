@@ -37,28 +37,13 @@ This matters because slop wastes attention. In science, teaching, communication,
 and administration, we do not only need nice wording. We need accuracy, context,
 judgement, and care.
 
-## The uncomfortable part: us
-
-AI slop is easy to notice when it appears as spam, fake images, or strange social
-media posts.
-
-But we can also produce smaller versions of it ourselves:
-
-* summaries of papers we did not check;
-* slides that look complete but say very little;
-* emails padded with generic phrases;
-* literature notes based on invented references;
-* AI-generated images that look impressive but do not match reality.
-
-The issue is not only the tool. The issue is giving up responsibility for the
-content.
-
+ 
 ## Stay in the driver seat
 
 AI assistants can improve our workflow. They can help us rewrite, proofread,
 structure ideas, generate draft illustrations, and identify unclear sections.
 
-But we should not delegate the core thinking.
+But **we should not delegate** the core thinking.
 
 | Human responsibility | AI can help with |
 |---|---|
@@ -74,7 +59,7 @@ responsibility for the work.
 
 If your name is on it, you are responsible for it.
 
-## A poor workflow
+## :red_circle: A poor workflow
 
 1. Ask AI to write a full text about a topic.
 2. Copy the answer.
@@ -85,7 +70,7 @@ This is how we get AI slop.
 
 The output may look complete, but nobody has properly owned the content.
 
-## A better workflow
+## :green_circle: A better workflow
 
 1. **Draft the text yourself**
 
