@@ -4,7 +4,7 @@ title: Image Generation
 
 ## Generating Consistent Illustrations for Presentations
 
-> The source for the script is [available from Gist](https://gist.github.com/telatin/1f60140ea63ea6e85d9fbb40d7b5ccb6)
+> The source for the script is [available from Gist](https://gist.github.com/telatin/1f60140ea63ea6e85d9fbb40d7b5ccb6). 
 > A screenshot of produced images is [available here]({{ site.baseurl }}{% link img/generated-examples.png %})
 
 The previous page was about *describing* existing images. This page is the opposite:
@@ -89,6 +89,9 @@ A person in a lab coat holding a tablet with a DNA sequence displayed on screen
 
 This script reads `list.txt`, sends each subject to the image generation API
 with the style prompt, and saves the results.
+
+
+:warning: You will need to adapt the script based on the API documentation for the image model!
 
 ```python
 import os
@@ -269,9 +272,7 @@ them across projects.
 
 ### Cost Note
 
-Image generation is more expensive than text generation. At OpenRouter prices:
-- DALL-E 3: ~\$0.04–0.08 per image
-- Other models available at different price points
+Image generation is more expensive than text generation. 
 
 For a talk with 10 illustrations: ~\$0.50–0.80 total. For a budget-friendly
 alternative, check [openrouter.ai/models](https://openrouter.ai/models) and

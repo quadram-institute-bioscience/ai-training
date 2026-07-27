@@ -200,6 +200,7 @@ if __name__ == "__main__":
 
 * Source [python script](https://gist.github.com/telatin/20ec8b9b9447d649dfb6534aa75f9559)
 * Demo output: [gallery](https://corebio.info/ai-training/python-images/gallery.html)
+
 ---
 
 ### What makes this prompt decent?
