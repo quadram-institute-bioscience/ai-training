@@ -53,9 +53,29 @@ Mistral, and many more.
 | Access open-weight models (Llama, Mistral) | :x: | :white_check_mark: |
 | Pay-per-token, no subscription | Varies | :white_check_mark: |
 
-OpenRouter is **compatible with the OpenAI Python library** — you just point it to
-OpenRouter's URL with your OpenRouter API key. The same code that calls GPT-4o can
-call Claude, Llama, or Gemini by changing a single string.
+OpenRouter is **compatible with the OpenAI Python library**. This means you can
+use the standard `openai` package, point it to OpenRouter's URL, and authenticate
+with your OpenRouter API key. The same code that calls GPT-4o can call Claude,
+Llama, Gemini, or many other models by changing a single string.
+
+OpenRouter also provides its own dedicated, feature-rich Python SDK. This is a
+good option if you want a client designed specifically for OpenRouter, with sync
+and async clients and type definitions for requests and responses.
+
+Install the OpenAI-compatible client:
+
+```bash
+pip install openai
+```
+
+Or install the dedicated OpenRouter SDK:
+
+```bash
+pip install openrouter
+```
+
+:arrow_right: Read more in the
+[OpenRouter Python SDK documentation](https://openrouter.ai/docs/client-sdks/python/overview).
 
 :bulb: **All examples in this module use OpenRouter** because it lets you experiment
 with different models without changing your code or managing multiple accounts.
@@ -69,7 +89,7 @@ an API key.
 | Requirement | Details |
 |-------------|---------|
 | Python 3.8+ | Any recent version |
-| `openai` library | `pip install openai` |
+| Python client | Use either `pip install openai` or `pip install openrouter` |
 | OpenRouter account | Free to sign up, pay-per-use |
 | OpenRouter API key | From [openrouter.ai/keys](https://openrouter.ai/keys) |
 | A few credits | \$5 goes a long way with smaller models |

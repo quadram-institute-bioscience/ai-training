@@ -9,17 +9,16 @@ key securely, and send your first prompt.
 
 ---
 
-### Step 1: Install the OpenAI Library
+### Step 1: Install the OpenRouter SDK
 
-Even though we're using OpenRouter, the standard `openai` Python library works
-perfectly — OpenRouter mimics the OpenAI API format.
+OpenRouter is compatible with the standard `openai` Python library, but it also
+has its own Python SDK. In this example we use the dedicated OpenRouter SDK.
 
 ```bash
-pip install openai
+pip install openrouter
 ```
 
-That's it. The same library works for OpenAI, OpenRouter, and many other
-compatible providers.
+This gives us a Python client designed specifically for OpenRouter.
 
 ---
 
@@ -28,10 +27,9 @@ compatible providers.
 Your API key is like a password that controls access to your account and billing.
 If it leaks, anyone can use your credits — or worse, rack up charges.
 
-:warning: **Never hard-code your API key in a Python script.** If you commit it to
-Git, it's exposed forever (even if you delete it later).
+>  :warning: **Never hard-code your API key in a Python script.** If you commit it to Git, it's exposed forever (even if you delete it later).
 
-#### The Safe Way — Environment Variables
+**Method 1**: Environment Variables
 
 Set your key as an environment variable so it stays outside your code:
 
@@ -41,8 +39,9 @@ export OPENROUTER_API_KEY="sk-or-v1-your-key-here"
 ```
 
 Add this line to your `~/.zshrc` or `~/.bashrc` to make it permanent.
+This is simple but assume you will use that variable in every project.
 
-**Using a `.env` file (recommended for projects):**
+**Method 2**: Using a `.env` file (recommended for projects):
 
 Create a file named `.env` in your project folder:
 ```
@@ -67,29 +66,26 @@ Create a file called `hello.py`:
 
 ```python
 import os
-from openai import OpenAI
+from openrouter import OpenRouter
 
 # Load the key from an environment variable
 api_key = os.environ.get("OPENROUTER_API_KEY")
 if not api_key:
     raise RuntimeError("OPENROUTER_API_KEY not set")
 
-# Point the OpenAI client to OpenRouter
-client = OpenAI(
-    base_url="https://openrouter.ai/api/v1",
-    api_key=api_key,
-)
+# Create an OpenRouter client
+with OpenRouter(api_key=api_key) as open_router:
+    # Send a message
+    response = open_router.chat.send(
+        model="openai/gpt-4.1-nano",   # cheap and fast for testing
+        messages=[
+            {"role": "user", "content": "Say hello and tell me what model you are."}
+        ],
+        stream=False,
+    )
 
-# Send a message
-response = client.chat.completions.create(
-    model="openai/gpt-4.1-nano",   # cheap and fast for testing
-    messages=[
-        {"role": "user", "content": "Say hello and tell me what model you are."}
-    ],
-)
-
-# Print the reply
-print(response.choices[0].message.content)
+    # Print the reply
+    print(response.choices[0].message.content)
 ```
 
 Run it:
@@ -105,17 +101,60 @@ I'm running through the OpenRouter API.
 
 ---
 
-### Step 4: Switching Models
+### Step 4: Check the Cost
+
+OpenRouter returns usage information with the response. This includes token
+counts and the cost of the call in OpenRouter credits.
+
+Add this inside the `with OpenRouter(...)` block, after printing the reply:
+
+```python
+if response.usage:
+    print("\nUsage:")
+    print(f"Prompt tokens: {response.usage.prompt_tokens}")
+    print(f"Completion tokens: {response.usage.completion_tokens}")
+    print(f"Total tokens: {response.usage.total_tokens}")
+
+    cost = getattr(response.usage, "cost", None)
+    if isinstance(cost, (int, float)):
+        print(f"Cost: {cost:.8f} credits")
+```
+
+:bulb: Token count is useful because most models charge based on how many tokens
+you send and receive. A token is roughly a word fragment, not exactly a word.
+
+Inside the same OpenRouter client, you can also fetch usage using the generation
+ID. This is useful if you want to audit a call later:
+
+```python
+generation = open_router.generations.get_generation(id=response.id)
+
+print("Generation ID:", generation.data.id)
+print("Model:", generation.data.model)
+print("Prompt tokens:", generation.data.tokens_prompt)
+print("Completion tokens:", generation.data.tokens_completion)
+print("Total cost (credits):", generation.data.total_cost)
+```
+
+For a single script, `response.usage` is usually enough. The generation endpoint
+is useful when you want to audit previous calls or log costs more carefully.
+
+You can also monitor spending in your OpenRouter account dashboard.
+
+---
+
+### Step 5: Switching Models
 
 One of the best things about OpenRouter: switch models by changing **one string**.
 
 ```python
 # Try Claude instead — everything else stays the same
-response = client.chat.completions.create(
+response = open_router.chat.send(
     model="anthropic/claude-3.5-haiku",   # only this line changed
     messages=[
         {"role": "user", "content": "Say hello and tell me what model you are."}
     ],
+    stream=False,
 )
 ```
 
@@ -145,19 +184,23 @@ so you don't need to set environment variables manually:
 ```python
 import os
 from dotenv import load_dotenv
-from openai import OpenAI
+from openrouter import OpenRouter
 
 load_dotenv()  # loads .env from the current directory
 
-client = OpenAI(
-    base_url="https://openrouter.ai/api/v1",
-    api_key=os.environ["OPENROUTER_API_KEY"],
-)
+with OpenRouter(api_key=os.environ["OPENROUTER_API_KEY"]) as open_router:
+    response = open_router.chat.send(
+        model="openai/gpt-4.1-nano",
+        messages=[
+            {"role": "user", "content": "Say hello from a .env file."}
+        ],
+        stream=False,
+    )
 
-# ... rest of your code
+    print(response.choices[0].message.content)
 ```
 
-:arrow_right: This is the approach used throughout the rest of this module.
+:arrow_right: This is a convenient approach for small projects and notebooks.
 
 ---
 
