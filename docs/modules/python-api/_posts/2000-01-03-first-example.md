@@ -32,6 +32,7 @@ A well-crafted prompt gives you clean, structured output every time.
 
 ### The Script
 
+
 ```python
 import os
 import base64
@@ -195,9 +196,13 @@ if __name__ == "__main__":
     main()
 ```
 
+:bulb: Note that the script here privileges simplicity, but it has some bugs related to the image paths... can you fix it? 
+
+* Source [python script](https://gist.github.com/telatin/20ec8b9b9447d649dfb6534aa75f9559)
+* Demo output: [gallery](https://corebio.info/ai-training/python-images/gallery.html)
 ---
 
-### What Makes This Prompt Good?
+### What makes this prompt decent?
 
 Let's break down the `SYSTEM_PROMPT`:
 
@@ -209,6 +214,8 @@ Let's break down the `SYSTEM_PROMPT`:
 | **Style rules** ("factual, not poetic") | Consistency across all images |
 | **Category choices** (controlled vocabulary) | Enables filtering in the HTML |
 | **Fallback instruction** ("say so honestly") | Handles edge cases gracefully |
+
+:bulb: you can try, experiment, and improve this!
 
 ---
 
@@ -231,7 +238,7 @@ or embed in a lab notebook.
 
 ---
 
-### What You Learned
+### What we did
 
 1. **Vision models** — pass images as base64 alongside text prompts
 2. **Structured output** — use `response_format={"type": "json_object"}` for

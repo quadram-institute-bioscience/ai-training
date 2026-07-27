@@ -158,6 +158,8 @@ You can also monitor spending in your OpenRouter account dashboard.
 
 ### Step 5: Switching Models
 
+> Check the models available (and their cost) from [openrouter.ai/models](https://openrouter.ai/models)
+
 One of the best things about OpenRouter: switch models by changing **one string**.
 
 ```python

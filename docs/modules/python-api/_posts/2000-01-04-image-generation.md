@@ -4,6 +4,9 @@ title: Image Generation
 
 ## Generating Consistent Illustrations for Presentations
 
+> The source for the script is [available from Gist](https://gist.github.com/telatin/1f60140ea63ea6e85d9fbb40d7b5ccb6)
+> A screenshot of produced images is [available here]({{ site.baseurl }}{% link img/generated-examples.png %})
+
 The previous page was about *describing* existing images. This page is the opposite:
 **generating new images** — specifically, a set of illustrations for a slide deck
 that all share a consistent style and colour palette.
