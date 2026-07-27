@@ -33,13 +33,12 @@ If it leaks, anyone can use your credits — or worse, rack up charges.
 
 Set your key as an environment variable so it stays outside your code:
 
-**On macOS / Linux (terminal):**
+On macOS / Linux (terminal):
 ```bash
 export OPENROUTER_API_KEY="sk-or-v1-your-key-here"
 ```
 
-Add this line to your `~/.zshrc` or `~/.bashrc` to make it permanent.
-This is simple but assume you will use that variable in every project.
+:bulb: Add this line to your `~/.zshrc` or `~/.bashrc` to make it permanent. This is simple but assume you will use that variable in every project.
 
 **Method 2**: Using a `.env` file (recommended for projects):
 
@@ -79,7 +78,14 @@ with OpenRouter(api_key=api_key) as open_router:
     response = open_router.chat.send(
         model="openai/gpt-4.1-nano",   # cheap and fast for testing
         messages=[
-            {"role": "user", "content": "Say hello and tell me what model you are."}
+            {   
+                "role": "system",
+                "content": "You are a concise assistant. Be accurate, friendly, and brief. Do not use markdown headings. Keep the reply under 80 words. Format your answer to be UNIX terminal friendly (new lines, ascii art if needed)"
+            },
+            {
+                "role": "user",
+                "content": "Say hello, tell me what model you are, and give one surprisingly useful Python tip."
+            }
         ],
         stream=False,
     )
@@ -95,8 +101,15 @@ python hello.py
 
 Expected output (exact wording will vary):
 ```
-Hello! I'm GPT-4.1 Nano, a compact version of OpenAI's language model.
-I'm running through the OpenRouter API.
+hello!
+I am ChatGPT, based on the GPT-4 model.
+
+Python tip: Use `_` as a throwaway variable for unused values in unpacking.
+
+Example:
+ 
+  a, _, c = (1, 2, 3)  # Ignore the second value
+ 
 ```
 
 ---
