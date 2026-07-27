@@ -39,6 +39,8 @@ API style. Anthropic requires a separate account and API key from
 
 ### OpenRouter — The Unified Gateway
 
+> We will use OpenRouter. Bookmark their [documentation site](https://openrouter.ai/docs/client-sdks/overview)
+
 **[OpenRouter](https://openrouter.ai)** is a service that provides a **single, unified API**
 to access models from dozens of providers — OpenAI, Anthropic, Google, Meta, DeepSeek,
 Mistral, and many more.
