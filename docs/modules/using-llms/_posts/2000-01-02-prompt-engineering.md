@@ -209,4 +209,113 @@ An example of **creative** writing:
 3. Detect outliers or anomalies
 4. Suggest visualization approaches
 5. Recommend next analysis steps"
-``` 
+```
+
+* Bioinformatics / Protein System Analysis
+
+This is a real-world example of a **production-quality prompt** for analysing a protein system.
+Notice how it combines several techniques from this page: explicit constraints ("Do not invent..."),
+structured output format, a confidence assessment, and exhaustive protein classification — leaving
+no room for the model to silently skip inputs or give a vague answer.
+
+```
+# Task
+
+Analyse the biological functions of the provided protein system and identify its most
+prominent coherent biological process.
+
+Use established biological knowledge available in your training data. Do not invent
+protein functions, interactions, annotations or experimental evidence.
+
+# Instructions
+
+1. Identify the known biological functions of the input proteins, accounting for the
+   organism and biological context when provided.
+2. Identify groups of proteins contributing to a common biological process, pathway
+   or cellular machinery.
+3. Select the most specific biological process that explains a substantial proportion
+   of the protein system without relying on unsupported assumptions.
+4. Describe how the proteins contribute to this process collectively, rather than
+   providing isolated descriptions of individual proteins.
+5. Distinguish established biological relationships from plausible but unverified
+   functional associations. Do not infer direct physical interactions solely from
+   membership in the same protein system.
+6. Identify proteins that do not support the proposed process, have ambiguous
+   identities or have insufficiently characterised functions.
+7. If multiple distinct biological processes are represented, acknowledge this
+   heterogeneity rather than artificially combining them into a single process.
+
+# Functional coverage
+
+Classify each input protein into one of the following mutually exclusive categories:
+
+- **Direct:** Established participation in the proposed biological process.
+- **Indirect:** Established functional relationship with the process without direct participation.
+- **Other:** Known function that does not support the proposed process.
+- **Unknown:** Insufficient information to assign a relationship.
+
+Calculate direct functional coverage as the number of directly contributing proteins
+divided by the total number of input proteins.
+
+Account for every input protein. Do not silently omit proteins or count them more than once.
+
+# Confidence assessment
+
+Assign a qualitative confidence level to the proposed process name:
+
+- **High:** The interpretation is strongly supported by established biological knowledge,
+  with little ambiguity concerning the proposed process.
+- **Medium:** The interpretation is biologically plausible but includes meaningful
+  uncertainty, incomplete characterisation or competing explanations.
+- **Low:** The interpretation relies substantially on indirect evidence, uncertain protein
+  functions or speculative associations.
+- **None:** No coherent biological process can be identified reliably.
+
+Assess confidence separately from functional coverage. A confidently identified process
+may explain only a subset of the protein system.
+
+If no coherent biological process can be identified, use the name
+"No coherent biological process identified" and assign a confidence of None.
+
+# Output format
+
+Name: [Specific biological process name]
+
+LLM self-assessed confidence: [High / Medium / Low / None]
+
+Functional coverage: [Direct proteins / Total proteins; percentage]
+
+Analysis:
+[Concise explanation of the biological process, functional protein groups, their
+established relationships and relevant biological context.]
+
+Protein classification:
+- Direct: [Protein identifiers]
+- Indirect: [Protein identifiers]
+- Other: [Protein identifiers]
+- Unknown: [Protein identifiers]
+
+Limitations:
+[Brief explanation of relevant uncertainties, unexplained proteins or alternative
+interpretations.]
+
+# Style
+
+Be concise, factual and specific.
+Avoid generic biological process names, unnecessary background information and
+unsupported mechanistic claims.
+Use standard biological terminology. Prefer names consistent with Gene Ontology
+Biological Process terminology where appropriate, but do not invent ontology identifiers.
+
+# Input
+
+Organism: {organism}
+Identifier type: {identifier_type}
+Biological context: {context}
+Network type: {network_type}
+Proteins: {list}
+```
+
+:bulb: The `{placeholders}` at the bottom are **template variables** — replace them with
+your actual organism, protein identifiers, and list before sending. This pattern (a fixed
+instruction block + variable input block) is very robust for batch processing via the API.
